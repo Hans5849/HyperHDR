@@ -1,6 +1,6 @@
 {
   "schema": "hyperhdr.test-registry/1",
-  "policy_revision": "AP-2026.11.21-8",
+  "policy_revision": "AP-2026.11.22-9",
   "tests": [
     {
       "id": "T-V4L2",

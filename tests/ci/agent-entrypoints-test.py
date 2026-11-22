@@ -28,7 +28,7 @@ def revision(path):
 entry = {name: ROOT / name for name in ("AGENTS.md", "CLAUDE.md")}
 shared = ["docs/AGENT_POLICY.md", "docs/AGENT_WORKFLOW.md", "docs/AGENT_ADAPTER.md", "docs/PROJECT_PLAN.md",
           "docs/TEST_PLAN.md", "docs/test-registry.json", "docs/RESOURCE_LIMITS.md",
-          "docs/INSTALLATION_PROFILE.md", "docs/SECURITY_PLAN.md"]
+          "docs/INSTALLATION_PROFILE.md", "docs/SECURITY_PLAN.md", "docs/OPERATING_PROFILE.md"]
 
 for name, path in entry.items():
     check(path.is_file(), f"{name} exists")

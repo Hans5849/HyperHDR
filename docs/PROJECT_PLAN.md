@@ -1,6 +1,6 @@
 # Project plan
 
-Policy revision: `AP-2026.11.21-8` · PM Control: issue #74 · Priority: **low** (16-hour coordination cycle).
+Policy revision: `AP-2026.11.22-9` · PM Control: issue #74 · Priority: **low** (16-hour coordination cycle).
 
 ## Charter
 

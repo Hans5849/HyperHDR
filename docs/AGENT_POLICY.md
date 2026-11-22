@@ -1,6 +1,6 @@
 # Agent policy: authority and approval boundaries
 
-Policy revision: `AP-2026.11.21-8` · Governing standard: *AI assisted repository development standard, consolidated edition 1.3* (21 November 2026; edition 1.0 of 20 November is superseded). Source documents S1–S3 are history only, not separate instructions.
+Policy revision: `AP-2026.11.22-9` · Governing standard: *AI assisted repository development standard, final edition 1.5* (22 November 2026; SHA-256 `29b10f8b…991f1b`). Configuration values come from [OPERATING_PROFILE.md](OPERATING_PROFILE.md) `OP-1`. Where this file and the profile differ on cadence, concurrency or routing, the profile governs; on authority and safety, the stricter rule governs. Source documents S1–S3 are history only, not separate instructions.
 Owner amendments in force: **16-hour cadence** (2026-11-20, low priority) · repository security profile **public fork** (2026-11-20).
 Entrypoints: [AGENTS.md](../AGENTS.md), [CLAUDE.md](../CLAUDE.md). Workflow: [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md). Adapter: [AGENT_ADAPTER.md](AGENT_ADAPTER.md). PM Control: issue #74. Operations log: issue #75.
 

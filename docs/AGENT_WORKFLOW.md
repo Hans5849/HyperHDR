@@ -1,6 +1,6 @@
 # Agent workflow: cadence, work, review, release and shutdown
 
-Policy revision: `AP-2026.11.21-8` · Standard: consolidated edition 1.3 · Authority: [AGENT_POLICY.md](AGENT_POLICY.md) · Adapter: [AGENT_ADAPTER.md](AGENT_ADAPTER.md) · PM Control: issue #74 · Operations log: issue #75
+Policy revision: `AP-2026.11.22-9` · Standard: final edition 1.5, configured by [OPERATING_PROFILE.md](OPERATING_PROFILE.md) `OP-1` · Authority: [AGENT_POLICY.md](AGENT_POLICY.md) · Adapter: [AGENT_ADAPTER.md](AGENT_ADAPTER.md) · PM Control: issue #74 · Operations log: issue #75
 
 The primary measure is **accepted criterion weight against an approved baseline**. A closed issue, a merged PR, a successful scheduler run or a clean scan does not by itself establish acceptance.
 
@@ -17,7 +17,7 @@ The primary measure is **accepted criterion weight against an approved baseline*
 
 ## 1. Cadence (owner amendment)
 
-The edition's four-hour rhythm is replaced by a **16-hour coordination cycle** (owner, 2026-11-20). Everywhere the edition says "four-hour", read "16-hour". That covers recovery sweeps and staleness.
+**Edition 1.5 (profile `OP-1`):** cadence, writer count and reviewer routes come from the operating profile. Today that means A and B1 on the 16-hour cycle, one writer, and D and F **on demand only** (the D/F sweep rows in §3 are retired; A's run is the recovery sweep). The edition's four-hour rhythm was replaced by a **16-hour coordination cycle** (owner, 2026-11-20). Everywhere the edition says "four-hour", read "16-hour". That covers recovery sweeps and staleness.
 
 The cycle reconciles work; it does not require code each time. "No ready work" is a valid no-op.
 

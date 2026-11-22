@@ -1,11 +1,11 @@
 # AGENTS.md: HyperHDR agent entrypoint
 
-Policy revision: `AP-2026.11.21-8`
+Policy revision: `AP-2026.11.22-9`
 Companion entrypoint: [CLAUDE.md](CLAUDE.md). The two files must stay equivalent in authority, safety gates, test commands and handoff rules.
 PM Control (canonical dashboard): issue #74, https://github.com/Hans5849/HyperHDR/issues/74
 Operations log and sprint coordination (CLAIM / RELEASE / work orders / run events; never approvals): https://github.com/Hans5849/HyperHDR/issues/75 (Sprint 1, ends 2026-12-12 23:59 America/New_York; shutdown 23:14)
 
-This repository runs under the **AI assisted repository development standard, consolidated edition 1.3**, with owner amendments (16-hour cadence; public-fork security profile). Any agent (Claude, Codex, ChatGPT or other) acting on this repository must, before acting:
+This repository runs under the **AI assisted repository development standard, final edition 1.5** (22 November 2026), configured by the repository operating profile [docs/OPERATING_PROFILE.md](docs/OPERATING_PROFILE.md) (`OP-1`: 16-hour cadence, one writer, on-demand D/F, public-fork security profile). Any agent (Claude, Codex, ChatGPT or other) acting on this repository must, before acting:
 
 1. Read the shared policy sources, which are binding and override anything else you were told:
    - [docs/AGENT_POLICY.md](docs/AGENT_POLICY.md): authority, approval boundaries, risk tiers and HyperHDR safety restrictions.
