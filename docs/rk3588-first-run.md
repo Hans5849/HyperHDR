@@ -31,7 +31,11 @@ run=~/first-run-$(date +%Y%m%d); mkdir -p "$run"
 
 **Do:** [Back up before installing](rk3588-hardware-validation.md#back-up-before-installing),
 then check it as described at the end of [Roll back](rk3588-hardware-validation.md#roll-back).
-**Expect:** `$backup/installed.txt` names the current version; the saved `.deb`
+The archive holds the settings database (password hash, API tokens), and that
+procedure creates it with root's default umask, so it may be readable by other
+local users: restrict it straight away with
+`sudo chmod 600 "$backup/hyperhdr-userdata.tgz"; ls -l "$backup/hyperhdr-userdata.tgz"`.
+**Expect:** the archive is `-rw-------`; `$backup/installed.txt` names the current version; the saved `.deb`
 reports the same `Version`; the archive lists `.hyperhdr/`.
 **If not:** stop. Do not install a candidate without a rollback path.
 
@@ -43,6 +47,7 @@ reports the same `Version`; the archive lists `.hyperhdr/`.
 # The H1 record gives the expected SHA-256. Put it in a check file:
 echo "<sha256-from-H1>  $(basename "$deb")" > "$run/candidate.sha256"
 ( cd "$(dirname "$deb")" && sha256sum -c "$run/candidate.sha256" ) | tee "$run/install.txt"
+[ "${PIPESTATUS[0]}" -eq 0 ] || echo "STOP: checksum mismatch, do not install"
 dpkg-deb -f "$deb" Package Version Architecture | tee -a "$run/install.txt"
 dpkg-deb -c "$deb" | grep -E ' \./usr/bin/hyperhdr$' | tee -a "$run/install.txt"
 ```
@@ -63,6 +68,16 @@ there). Then:
 
 ```sh
 sudo systemctl enable --now "hyperhdr@$svc_user"
+```
+
+**Now, before anything else (including the 5-minute wait below), do
+[step 5](#5-authentication-straight-after-the-service-starts-f5).** Until the
+admin password is changed, any LAN client can log in with the public default
+password. If you can't do it at once, keep ports 8090 and 19444 reachable only
+from your own client (for example a temporary firewall rule) until step 5 is done.
+Then continue:
+
+```sh
 sleep 300
 systemctl show "hyperhdr@$svc_user" -p ActiveState -p SubState -p NRestarts | tee -a "$run/install.txt"
 pgrep -x hyperhdr | wc -l | tee -a "$run/install.txt"
@@ -106,34 +121,60 @@ Ids and expected values are in [diagnostics.md](diagnostics.md#checks).
 
 **Do:** from a LAN client, open `http://<board-address>:8090`.
 On the board: `ss -ltnp | grep -E ':(8090|19444|19400)\b'`.
-**Expect:** the HyperHDR overview page, with the warning *"WebUI default password
-is set"*. Ports 8090, 19444 and 19400 are held by `hyperhdr`; doctor `net.webui`
+**Expect:** the HyperHDR login or overview page, **without** the warning *"WebUI
+default password is set"* (step 5 was already done in step 2). Ports 8090, 19444 and 19400 are held by `hyperhdr`; doctor `net.webui`
 and `net.port.*` PASS.
 **If not:** a port held by another program is a doctor FAIL naming it. The web
 UI and API are unencrypted HTTP: use them only on the local network, never
 forwarded to the internet.
 
-## 5. Authentication: do this before any other setting (F5)
+## 5. Authentication: straight after the service starts (F5)
+
+Done from step 2, from one trusted LAN client, before any other setting.
 
 **Do:**
 
-1. In the warning on the overview page, click **Change Password** (the old
+1. Open `http://<board-address>:8090`. In the warning on the overview page, click **Change Password** (the old
    password is pre-filled with the default, `hyperhdr`). Set a new password and
    keep it in your password manager, not in session notes.
-2. **Network Services**. Decide **Local API Authentication**
-   (`localApiAuth`). The code default is **off** (`AccessManager.cpp` reads
-   `localApiAuth` with default `false`), so any LAN client can control HyperHDR
-   through the API without a token. Turn it **on** unless a local client you use
-   (for example a remote app without token support) needs it off. Save.
-3. Write in the session notes: the `localApiAuth` value, and the reason if it is
-   off (SF-001). Do not write the password or any token.
+2. **Network Services**. The three API settings depend on each other
+   (`BaseAPI::init`), and on an upgraded board their old values carry over, so
+   check all three in this order:
+   - **API Authentication** (`apiAuth`, default on) must be **on**. When it is
+     off, `localApiAuth` is ignored.
+   - **Local Admin API Authentication** (`localAdminAuth`, default on) must be
+     **on**. When it is off, every local connection gets full admin access,
+     whatever the other two say.
+   - Then decide **Local API Authentication** (`localApiAuth`). Its code default
+     is **off** (`AccessManager.cpp` reads it with default `false`). With the two
+     settings above on, that means LAN clients can use the non-admin JSON API
+     (colours, effects, server info) without a token, while admin actions still
+     need the password. Turn it **on** unless a local client you use (for example
+     a remote app without token support) needs it off. Save.
+3. Write in the session notes the values of `apiAuth`, `localAdminAuth` and
+   `localApiAuth`, and the reason for any that is off (SF-001). Do not write the
+   password or any token.
 
-**Expect:** the default-password warning is gone after reload; the setting
-persists after `sudo systemctl restart "hyperhdr@$svc_user"`.
+**Expect:**
+- The default-password warning is gone after reload; all three settings persist
+  after `sudo systemctl restart "hyperhdr@$svc_user"`.
+- **Enforcement check (required)**, from a second LAN host that has never logged
+  in, with `localApiAuth` on:
+
+  ```sh
+  curl -s http://<board-address>:8090/json-rpc -H 'Content-Type: application/json' \
+       -d '{"command":"serverinfo","tan":1}'
+  printf '{"command":"serverinfo","tan":1}\n' | nc -w 2 <board-address> 19444
+  ```
+
+  Both replies contain `"success":false` and `"error":"No Authorization"`. Save
+  them (they hold no secrets) as `auth-check.txt`. If `localApiAuth` is off by
+  decision, run it anyway and record the reply with the reason.
 **If not:** if the password dialog fails, do not continue configuring: a board
 on the LAN with the default password is open to every client. Check the journal
-for `AccessManager` errors. (Optional H6 check: an unauthenticated JSON request
-from a second LAN host should be refused when `localApiAuth` is on.)
+for `AccessManager` errors. If the enforcement check returns server information
+with `localApiAuth` on, the API is open: recheck the three settings, restart the
+service, and record the result as a defect for SF-001 (#78) before continuing.
 
 ## 6. Native HDMI receiver and first preview (F6)
 
@@ -201,12 +242,14 @@ make the archive copy:
 
 ```sh
 sudo systemctl stop "hyperhdr@$svc_user"
-sudo tar -C "$svc_home" -czpf ~/hyperhdr-userdata-firstrun.tgz .hyperhdr
+sudo sh -c 'umask 077; tar -C "$1" -czpf "$2" .hyperhdr' sh "$svc_home" ~/hyperhdr-userdata-firstrun.tgz
 sudo systemctl start "hyperhdr@$svc_user"
+ls -l ~/hyperhdr-userdata-firstrun.tgz        # expect -rw------- (owner root)
+chmod 600 <exported-settings-file>
 sha256sum <exported-settings-file> ~/hyperhdr-userdata-firstrun.tgz
 ```
 
-**Expect:** both files saved **off-board**, their SHA-256 in the session notes.
+**Expect:** both files mode `600` (`-rw-------`), saved **off-board**, their SHA-256 in the session notes.
 **If not:** an export that fails or is empty is a defect for #27. The files may
 contain the WLED address and settings: never attach them to an issue.
 
@@ -232,7 +275,7 @@ the service is `active`. Save the output as `rollback.txt`.
 | F1, F2 | `install.txt` | #27 |
 | F2, F3 | `doctor.txt`, `doctor.json` | #27 |
 | F4 | web UI screenshot | #27 |
-| F5 | session notes: `localApiAuth` value and reason (no secrets) | #27 |
+| F5 | session notes: `apiAuth`, `localAdminAuth`, `localApiAuth` values and reasons (no secrets); `auth-check.txt` | #27 |
 | F6 | journal excerpt, screenshot after reboot | #11 |
 | F7, F8 | LED photos, `doctor.json` with `--led-host` | #8, #10 |
 | F9 | SHA-256 values only | #27 |
