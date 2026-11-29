@@ -4,6 +4,7 @@ This guide covers building, installing and validating HyperHDR's native HDMI
 receiver support on an Orange Pi 5 Plus (RK3588) running a mainline kernel.
 It separates what has been confirmed on the board from what still needs a
 connected HDMI source.
+First-run configuration after install (password, receiver, DDP/WLED, export): [first-run guide](rk3588-first-run.md).
 
 ## Status
 

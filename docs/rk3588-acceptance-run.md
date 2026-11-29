@@ -7,6 +7,7 @@ details, commands and pass criteria are in the
 [operator guide](rk3588-hardware-validation.md). Nothing here runs by itself:
 every board workflow run is dispatched and approved by the owner, and nothing
 counts as passed without its evidence on the issue.
+On a newly installed board, do the [first-run configuration](rk3588-first-run.md) first.
 
 **Who does what**
 
