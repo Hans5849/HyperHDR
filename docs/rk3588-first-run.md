@@ -31,11 +31,12 @@ run=~/first-run-$(date +%Y%m%d); mkdir -p "$run"
 
 **Do:** [Back up before installing](rk3588-hardware-validation.md#back-up-before-installing),
 then check it as described at the end of [Roll back](rk3588-hardware-validation.md#roll-back).
-The archive holds the settings database (password hash, API tokens), and that
-procedure creates it with root's default umask, so it may be readable by other
-local users: restrict it straight away with
-`sudo chmod 600 "$backup/hyperhdr-userdata.tgz"; ls -l "$backup/hyperhdr-userdata.tgz"`.
-**Expect:** the archive is `-rw-------`; `$backup/installed.txt` names the current version; the saved `.deb`
+The archive holds the settings database (password hash, API tokens); that
+procedure creates it with mode `600`. Check it:
+`sudo stat -c '%a %U' "$backup/hyperhdr-userdata.tgz"`.
+**Expect:** `600 root` (if it shows anything wider, for example `644` from an
+older copy of the procedure, run `sudo chmod 600 "$backup/hyperhdr-userdata.tgz"`
+and check again); `$backup/installed.txt` names the current version; the saved `.deb`
 reports the same `Version`; the archive lists `.hyperhdr/`.
 **If not:** stop. Do not install a candidate without a rollback path.
 
@@ -244,7 +245,7 @@ make the archive copy:
 sudo systemctl stop "hyperhdr@$svc_user"
 sudo sh -c 'umask 077; tar -C "$1" -czpf "$2" .hyperhdr' sh "$svc_home" ~/hyperhdr-userdata-firstrun.tgz
 sudo systemctl start "hyperhdr@$svc_user"
-ls -l ~/hyperhdr-userdata-firstrun.tgz        # expect -rw------- (owner root)
+sudo stat -c '%a %U' ~/hyperhdr-userdata-firstrun.tgz   # expect: 600 root
 chmod 600 <exported-settings-file>
 sha256sum <exported-settings-file> ~/hyperhdr-userdata-firstrun.tgz
 ```
