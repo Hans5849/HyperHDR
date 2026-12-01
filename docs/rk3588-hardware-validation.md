@@ -168,7 +168,10 @@ uname -r | tee -a "$backup/installed.txt"
 cp /path/to/the-currently-installed.deb "$backup/"
 # Settings and database, with ownership
 sudo systemctl stop "hyperhdr@$svc_user"
-sudo tar -C "$svc_home" -czpf "$backup/hyperhdr-userdata.tgz" .hyperhdr
+# The archive holds the settings database (password hash, API tokens): create
+# it readable by its owner only (root), never with the default 0644.
+sudo sh -c 'umask 077; tar -C "$1" -czpf "$2" .hyperhdr' sh "$svc_home" "$backup/hyperhdr-userdata.tgz"
+sudo stat -c '%a %U' "$backup/hyperhdr-userdata.tgz"     # expect: 600 root
 sudo tar -tzf "$backup/hyperhdr-userdata.tgz" | head      # readable, not empty
 sudo systemctl start "hyperhdr@$svc_user"
 ```
