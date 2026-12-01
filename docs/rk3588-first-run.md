@@ -245,14 +245,20 @@ make the archive copy:
 sudo systemctl stop "hyperhdr@$svc_user"
 sudo sh -c 'umask 077; tar -C "$1" -czpf "$2" .hyperhdr' sh "$svc_home" ~/hyperhdr-userdata-firstrun.tgz
 sudo systemctl start "hyperhdr@$svc_user"
-sudo stat -c '%a %U' ~/hyperhdr-userdata-firstrun.tgz   # expect: 600 root
+sudo chown "$(id -un):" ~/hyperhdr-userdata-firstrun.tgz   # yours, still mode 600
+stat -c '%a %U' ~/hyperhdr-userdata-firstrun.tgz       # expect: 600 <your user>
 chmod 600 <exported-settings-file>
 sha256sum <exported-settings-file> ~/hyperhdr-userdata-firstrun.tgz
+# Off-board copy that keeps mode 600 (-p preserves it), into a private directory:
+scp -p ~/hyperhdr-userdata-firstrun.tgz <exported-settings-file> <you>@<other-host>:<private-dir>/
 ```
 
 **Expect:** both files mode `600` (`-rw-------`), saved **off-board**, their SHA-256 in the session notes.
-**If not:** an export that fails or is empty is a defect for #27. The files may
-contain the WLED address and settings: never attach them to an issue.
+**If not:** `Permission denied` on `sha256sum` or `scp` means the `chown` line
+was skipped: run it, then repeat. A mode other than `600` (on the board or the
+copy): `chmod 600` the file and check again. An export that fails or is empty is
+a defect for #27. The files may contain the WLED address and settings: never
+attach them to an issue.
 
 ## 9. Rollback (F10)
 
